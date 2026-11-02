@@ -16,6 +16,36 @@ Every change the template ships that a project built on it may want, from entry 
 
 **Every entry names the issues it resolves.** Its **Resolves** line lists the GitHub issues on this repo that the entry fixes, or `none`. It never names an entry in your outbox. You judge those yourself, against What changed, at step 4 of an upgrade.
 
+## 23 · The briefing pays for its lines: a count on its tile, a word limit, and two scans that keep it pointing
+
+**Class:** parser · convention
+**Depends on:** the briefing in the doc registry and the Structure lead tile (`1c5a10d`) · the dangling-ID drift alarm (`6c06eb3`)
+**Resolves:** none
+
+**Does this affect you?** Every project. Your `CLAUDE.md` is read in full at the start of every session, and nothing counted it. A filled one that restates the work model runs past 2,000 words.
+
+**What changed.**
+
+- **The entry test.** `docs/product-lifecycle.md` → Closing a Phase → Review CLAUDE.md now says when a line may enter the briefing. Nothing derived shows it. Neither CONTRIBUTING nor the lifecycle states it. Every session needs it before it opens any other doc. A line only some work needs goes in the doc whose `read-when` names that work, and the briefing points there. An add names the line it replaces, or says the count stays under the limit.
+- **The audit.** The trim pass (step 9) reads the count against the limit on the Structure tile. When the tile's staleness pill is up, it audits the briefing instead of skimming it: every line goes back to the entry test, not only the newest. `docs/CONTRIBUTING.md` → The ROADMAP and the briefing are not changelogs says the same, and names the alarms below.
+- **The count.** The Structure lead tile shows the briefing's prose words against its limit: `819 of 1,300 words`. `getBriefing` counts the way Where We Are is counted, with frontmatter and HTML comments off.
+- **The limit.** A drift alarm fires when the briefing passes `BRIEFING_LIMIT` in `lib/derivation.ts`. It is flat and has no headroom. Growth is paid for with a cut, or a system phase raises the limit and writes a `decisions.md` entry saying why.
+- **A dead pointer.** A briefing that points instead of restating fails a new way: the doc it names is renamed. `getBriefingPointers` checks every path the briefing names in backticks, or bare after `→`, that ends in a file extension or `/`. It must exist at the project root or under `docs/`. Routes, placeholders, globs and dot-led names are skipped. A path with a folder is checked only when its top folder exists, since a briefing written at kickoff names code it does not have yet.
+- **A copied rule.** `getBriefingRestatements` flags a run of twelve words or more that the briefing shares with `CONTRIBUTING.md` or `product-lifecycle.md`. The copy is the one that goes stale.
+- **Tool-written blocks don't count.** `next dev` writes a `<!-- BEGIN:nextjs-agent-rules -->` block into `CLAUDE.md` whenever an agent starts it. Any `BEGIN:` / `END:` marker pair is left out of the count and both scans.
+- **The template's briefing points instead of restating.** The Work Model section keeps the pointer and your Chat levels line. Workflow Rules keep only the rules that are a project's own. Key Docs is a paragraph pointing at `/system/docs`. Core Principles are one line each, ending `→` the doc that explains it.
+- **The side phase reads the shared rules.** Its Reads first adds "the rules shared by all modes". The briefing used to summarize them, and a side session met them nowhere else.
+
+**How to adopt.**
+
+1. **`lib/system.ts`:** in `readProjectRootDoc`, the `BEGIN:` / `END:` strip before the comment strip. After `getStateReferences`, the new section: `getBriefing`, `POINTER_EXT` and `getBriefingPointers`, `RESTATEMENT_WORDS` and `getBriefingRestatements`, with their types.
+2. **`lib/derivation.ts`:** `BRIEFING_LIMIT` at the top, the three new imports, and the three alarms after Where We Are's.
+3. **`app/system/structure/page.tsx`:** the `getBriefing` and `BRIEFING_LIMIT` imports, and the count in the Briefing tile's detail.
+4. **`docs/product-lifecycle.md`** steps 6 and 9, **`docs/CONTRIBUTING.md`** the paragraph after "A rule still being trialled…" and the side phase's Reads first, **`docs/implementation/system-surface.md`** the three drift rows after Dangling references.
+5. **Your `CLAUDE.md`:** run the pass. Put every line to the entry test and move what fails to its home. Replace your Work Model bullets with the pointer paragraph, keeping your Chat levels line. Drop the Workflow Rules that restate CONTRIBUTING. Then set `BRIEFING_LIMIT` to your new count, rounded up to the next hundred, and log it in `decisions.md`.
+
+**Check:** run `npm run dev` and open `/system/structure`. The Briefing tile reads `N of 1,300 words`, or your own limit. Add a line to `CLAUDE.md` naming `` `docs/no-such-file.md` `` and reload: the drift band names it. Paste a sentence of twelve or more words from `docs/CONTRIBUTING.md` into `CLAUDE.md`: the band quotes it. Undo both.
+
 ## 22 · A pin measures its text where it sits, gives each token in both themes, reads one-off values as written, and names the doc for its page
 
 **Class:** parser

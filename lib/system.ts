@@ -1593,12 +1593,21 @@ export interface StateReference {
   kind: ReferenceKind;
 }
 
-/** CLAUDE.md lives at the project root, one level above `docs/`. */
+/** CLAUDE.md lives at the project root, one level above `docs/`.
+ *
+ *  A **tool-written block** comes off with the comments: a pair of markers a
+ *  tool upserts on its own, `<!-- BEGIN:name -->` … `<!-- END:name -->`.
+ *  `next dev` writes one into CLAUDE.md whenever an agent starts it
+ *  (`nextjs-agent-rules`). The briefing's rules govern its own words, and a
+ *  block the tool rewrites on every run is not one a cut could pay for, so it
+ *  counts toward neither the size limit nor any scan. */
 function readProjectRootDoc(name: string): string | null {
   const p = path.join(path.dirname(DOCS_DIR), name);
   if (!fs.existsSync(p)) return null;
   const { body } = parseFrontmatter(fs.readFileSync(p, "utf-8"));
-  return body.replace(/<!--[\s\S]*?-->/g, "");
+  return body
+    .replace(/<!-- BEGIN:([\w.-]+) -->[\s\S]*?<!-- END:\1 -->/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
 }
 
 function collectReferences(source: string, body: string, into: StateReference[]) {
@@ -1626,6 +1635,128 @@ export function getStateReferences(): StateReference[] {
   const claude = readProjectRootDoc(BRIEFING_FILE);
   if (claude) collectReferences("CLAUDE.md", claude, refs);
   return refs;
+}
+
+/* ── The briefing's size and its pointers ─────────────────────────────
+   The briefing is read in full at the start of every session, which makes it
+   the most expensive prose a project owns and the one place nobody thinks to
+   prune (CONTRIBUTING § The ROADMAP and the briefing are not changelogs). What
+   it should hold is a judgement: a line enters only if nothing derived shows
+   it and neither CONTRIBUTING nor product-lifecycle.md states it
+   (product-lifecycle.md → Closing a Phase → Review CLAUDE.md). These three
+   reads give `lib/derivation.ts` what a parser can check beside that
+   judgement: how big it is, whether its pointers still land, and whether it
+   is copying the canon it should be pointing at. */
+
+/** The briefing's size — the prose words a session reads at its start:
+ *  frontmatter, HTML comments and tool-written blocks off, markdown
+ *  scaffolding off (`proseWords`). The Structure lead tile shows it, and the
+ *  drift invariant holds it to a flat limit. Null when the project has no
+ *  briefing. */
+export function getBriefing(): { words: number } | null {
+  const body = readProjectRootDoc(BRIEFING_FILE);
+  return body === null ? null : { words: proseWords(body) };
+}
+
+/** A file extension a pointer can end in. Not every extension: a token that
+ *  ends `.app` is a hostname and `.next` a build folder, so the list is the
+ *  files a project's docs actually point at. */
+const POINTER_EXT = /\.(md|mdx|ts|tsx|js|jsx|mjs|cjs|json|jsonc|css|svg|png|jpg|webp|yml|yaml|toml|sql|sh|txt)$/;
+
+export interface BriefingPointer {
+  /** As the briefing writes it: `docs/decisions.md`, `public/`, `proxy.ts`. */
+  path: string;
+  resolves: boolean;
+}
+
+/** Every doc or code path the briefing names, and whether it lands. A
+ *  slimmed briefing points instead of restating, so a dead pointer is its new
+ *  way to fail: the rename that happens in the target doc and never here.
+ *
+ *  A pointer is a backticked token, or a bare one right after `→`, that ends
+ *  in a file extension or `/` (the part before ` → ` when a backticked token
+ *  carries its own section: `docs/CONTRIBUTING.md → The Kickoff`). It
+ *  resolves against the project root first, then `docs/`. Not pointers:
+ *  routes (a leading `/`), placeholders (`<name>`), globs, and dot-led names
+ *  (`.next/`, `.svg`), which are build output or an extension, not a file
+ *  anybody wrote.
+ *
+ *  **A path with a folder is checked only when its top folder exists**, at
+ *  the root or in `docs/`. A briefing written at kickoff names the code it is
+ *  about to have (`theme/tokens.ts`, `i18n/`) before that code exists, and a
+ *  pointer into a tree not built yet is a plan, not a dead link. A bare file
+ *  name is always checked. */
+export function getBriefingPointers(): BriefingPointer[] {
+  const body = readProjectRootDoc(BRIEFING_FILE);
+  if (body === null) return [];
+  const root = path.dirname(DOCS_DIR);
+  const exists = (p: string) => fs.existsSync(path.join(root, p)) || fs.existsSync(path.join(DOCS_DIR, p));
+  const tokens: string[] = [];
+  for (const m of body.matchAll(/`([^`\n]+)`/g)) tokens.push(m[1].split(" → ")[0].trim());
+  for (const m of body.matchAll(/→\s*([^\s`]+)/g)) tokens.push(m[1].replace(/[.,;:)]+$/, ""));
+  const seen = new Set<string>();
+  const out: BriefingPointer[] = [];
+  for (const t of tokens) {
+    if (seen.has(t)) continue;
+    seen.add(t);
+    if (!(POINTER_EXT.test(t) || t.endsWith("/"))) continue;
+    if (/^[/.~]|[<>*{}$=|"]/.test(t)) continue;
+    // A space only inside a path that has a folder: `docs/strategy/Scope &
+    // Constraints.md` is a pointer, `edit CLAUDE.md` is a sentence.
+    if (/\s/.test(t) && !t.includes("/")) continue;
+    const top = t.split("/")[0];
+    if (t.includes("/") && !exists(top)) continue;
+    out.push({ path: t, resolves: exists(t.replace(/\/$/, "")) });
+  }
+  return out;
+}
+
+/** How long a run of shared words has to be before it is a copy. Twelve is
+ *  past any phrase the canon's own vocabulary repeats (`one active board per
+ *  mode`, a section's name) and short of a sentence carried over whole. */
+const RESTATEMENT_WORDS = 12;
+
+export interface BriefingRestatement {
+  /** The canon doc the run also appears in. */
+  doc: "CONTRIBUTING.md" | "product-lifecycle.md";
+  /** The shared run, lowercased and stripped to its words. */
+  run: string;
+}
+
+/** Runs of `RESTATEMENT_WORDS` or more words the briefing shares with
+ *  CONTRIBUTING or product-lifecycle.md: the canon copied rather than pointed
+ *  at. A copy is the one that goes stale, and the briefing's copy costs every
+ *  session that reads it. Words only, case off, markdown off; each maximal
+ *  run is reported once. */
+export function getBriefingRestatements(): BriefingRestatement[] {
+  const body = readProjectRootDoc(BRIEFING_FILE);
+  if (body === null) return [];
+  const words = (s: string) =>
+    stripMd(s)
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}§'’]+/u)
+      .filter(Boolean);
+  const own = words(body);
+  const out: BriefingRestatement[] = [];
+  for (const doc of ["CONTRIBUTING.md", "product-lifecycle.md"] as const) {
+    const canon = readDoc(doc);
+    if (!canon) continue;
+    const cw = words(canon.body);
+    const shingles = new Set<string>();
+    for (let i = 0; i + RESTATEMENT_WORDS <= cw.length; i++) shingles.add(cw.slice(i, i + RESTATEMENT_WORDS).join(" "));
+    const shared = (i: number) => shingles.has(own.slice(i, i + RESTATEMENT_WORDS).join(" "));
+    for (let i = 0; i + RESTATEMENT_WORDS <= own.length; ) {
+      if (!shared(i)) {
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j + RESTATEMENT_WORDS <= own.length && shared(j)) j++;
+      out.push({ doc, run: own.slice(i, j + RESTATEMENT_WORDS - 1).join(" ") });
+      i = j + RESTATEMENT_WORDS - 1;
+    }
+  }
+  return out;
 }
 
 /* ── Decisions log (decisions.md) ────────────────────────────────────

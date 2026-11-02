@@ -150,7 +150,7 @@ Every session starts with someone arriving with something, and your part is two 
 
 **Purpose:** Small logged fixes, an open question, a research pass. Tracker-born work that runs alongside the other phases, usually **several** items at once (a **sweep**) rather than one. Runs as one chat, always — one kind, sweep or research, and never split (§ The phase pipeline). If an item grows a thesis it stops, because that is product work now.
 
-**Reads first:** The items it pulled, and the docs for the code they touch.
+**Reads first:** The items it pulled, the docs for the code they touch, and the rules shared by all modes.
 
 **Home ground:** The code it changes, and **the tracker items it pulled**.
 
@@ -537,6 +537,8 @@ The Roadmap tracks: where we're going, the project's stage and what blocks its n
 When closing a phase, do NOT add a completion summary to the Roadmap. Take the finished phase off the forward list and archive its board — that IS the record. Let what the phase revealed *re-orient* the forward view, but express it as direction, never as a log of what's done.
 
 **The briefing carries no current-state section at all.** A project's briefing (`CLAUDE.md`) is read in full at the start of every session by every mode, which makes it the most expensive prose the project owns and the one place nobody thinks to prune — so it holds the standing rules and nothing that changes week to week. **What is open lives in `phases/`**, where the board already is and where the briefing's own workflow rules point; direction is the ROADMAP's, a call's reasoning is `decisions.md`'s, what shipped is `archive/phases/`'s. A rule still being trialled is stated where the rule itself is written, not in a status line somewhere else.
+
+**It holds what only it can say, and a count holds it there.** A line enters only by the entry test (`product-lifecycle.md` → Closing a Phase → Review CLAUDE.md): nothing derived shows it, the canon does not state it, and every session needs it before it opens any other doc. A drift alarm fires when its prose passes a flat limit, set where its last bloat pass landed, so growth is paid for with a cut or the limit is raised by a system phase with a `decisions.md` entry. Two more catch the failures a lean briefing has: a pointer that no longer lands, and a run of twelve words copied from this file or `product-lifecycle.md`. **Its review is an audit, not a skim:** when its staleness pill is up or the size alarm fires, every line goes back to the test, not only the newest.
 
 **Four rules keep the ROADMAP's current-state section current, and they run at every edit to it** — a close is when the whole section is re-read, not when the rules start applying.
 

@@ -2,6 +2,10 @@ import {
   getActiveBoards,
   getAllDocs,
   getArchivedPhases,
+  BRIEFING_FILE,
+  getBriefing,
+  getBriefingPointers,
+  getBriefingRestatements,
   getDecisions,
   flattenRoutes,
   getFeatureAreas,
@@ -56,6 +60,11 @@ import { getComponentInventory, getStyleguide } from "@/lib/styleguide";
 // honest without ever nagging an empty list. A mature repo may want count
 // floors back (e.g. "≥N archived phases"); that's a deliberate re-tightening,
 // logged in decisions.md.
+
+// The briefing's size limit, in prose words (`getBriefing`). Read by the alarm
+// below and shown on the Structure lead tile, so the count is read against it
+// where a close's trim pass looks. The reasoning sits with the alarm.
+export const BRIEFING_LIMIT = 1300;
 
 export interface DriftAlarm {
   parser: string; // "getWorkModel"
@@ -284,6 +293,62 @@ export function getDriftAlarms(): DriftAlarm[] {
       "ROADMAP.md § Where We Are",
       `${roadmap.whereWeAreWords} words, past the ${WHERE_WE_ARE_LIMIT}-word limit — the section is logging. It says the project's stage today and what blocks its next step, each blocker naming its tracker ID: nothing dated, nothing in the past tense, no record of what closed or shipped, no risks. Re-read it against the four rules (CONTRIBUTING § The ROADMAP and the briefing are not changelogs): a date or a past-tense verb is history (archive/ or decisions.md), a board's name or status is already on phases/ and /system/roadmap, and a risk belongs to a tracker (the Assumptions Log, Future Considerations) or is a lens for Key Considerations`,
     );
+  }
+
+  // The briefing, growing. Read in full at the start of every session by every
+  // mode, so it is the most expensive prose the project owns and the one place
+  // nobody thinks to prune. The system phase's During rule says a pass leaves
+  // the rule-set the same size or smaller, and a ratchet nobody counts slips:
+  // every product close reviews CLAUDE.md, and none arrives with a line to
+  // remove.
+  //
+  // The ROADMAP's shape: one number against one limit, no judgement about
+  // which lines are bloat. That is the entry test's (product-lifecycle.md →
+  // Closing a Phase → Review CLAUDE.md), and unbuildable here. The limit is
+  // not the right size of a briefing. It is meant to sit where this project's
+  // own bloat pass landed, rounded up to the next hundred with no headroom, so
+  // growth is paid for with a cut, or the limit is raised here on purpose by a
+  // system phase with a decisions.md entry saying why. It ships at 1,300, where
+  // a filled briefing that points instead of restating has landed: run your
+  // own pass and set it where yours lands. Presence-not-count still holds: the
+  // day-one briefing sits far under it.
+  const briefing = getBriefing();
+  if (briefing && briefing.words > BRIEFING_LIMIT) {
+    alarm(
+      "getBriefing",
+      BRIEFING_FILE,
+      `${briefing.words.toLocaleString("en")} words, past the ${BRIEFING_LIMIT.toLocaleString("en")}-word limit — the briefing is growing. It holds what only it can say: the stack, this project's own gates and rules, the strategic frame, the core principles, the tier→model mapping. Put every line to the entry test, not only the newest (product-lifecycle.md → Closing a Phase → Review CLAUDE.md): a line CONTRIBUTING or product-lifecycle.md already states, a /system page already shows, or only some work needs, moves to its home and leaves a pointer if anything. A cut pays for the addition, or a system phase raises this limit with a decisions.md entry`,
+    );
+  }
+
+  // The briefing's pointers. A briefing that points instead of restating
+  // fails a new way: the doc it points at is renamed or deleted, and nothing
+  // here changes. Same class as the dangling-ID scan below, for paths rather
+  // than tracker IDs. Which tokens count as pointers is getBriefingPointers'.
+  for (const p of getBriefingPointers()) {
+    if (!p.resolves) {
+      alarm(
+        "getBriefingPointers",
+        BRIEFING_FILE,
+        `points at ${p.path}, which is not at the project root or under docs/ — repoint it to where the file lives now, or drop the line if what it pointed at is gone`,
+      );
+    }
+  }
+
+  // The briefing copying the canon. A run of twelve words it shares with
+  // CONTRIBUTING or product-lifecycle.md is a second copy of a rule that has a
+  // home, and the copy is the one that goes stale. One alarm per canon doc,
+  // quoting the runs, since the fix is the same for each: a pointer.
+  const restated = getBriefingRestatements();
+  for (const doc of ["CONTRIBUTING.md", "product-lifecycle.md"] as const) {
+    const runs = restated.filter((r) => r.doc === doc);
+    if (runs.length) {
+      alarm(
+        "getBriefingRestatements",
+        BRIEFING_FILE,
+        `restates ${doc} in ${runs.length} run${runs.length === 1 ? "" : "s"} of twelve words or more: ${runs.map((r) => `"${r.run}"`).join("; ")} — state it once, in ${doc}, and point there`,
+      );
+    }
   }
 
   // The seed ↔ queued-row match is bidirectional and mode-agnostic (2026-07-20:

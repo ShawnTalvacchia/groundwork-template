@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { BRIEFING_LIMIT } from "@/lib/derivation";
 import {
   BRIEFING_FILE,
   flattenRoutes,
   getAllDocs,
   getArchivedPhases,
+  getBriefing,
   getDecisions,
   getSiteMap,
   TIER_ORDER,
@@ -66,6 +68,7 @@ export default function StructurePage() {
   const pageCount = site ? flattenRoutes(site).filter((n) => n.page).length : null;
   const tierCounts = TIER_ORDER.map((t) => `${docs.filter((d) => d.tier === t).length} ${t}`).join(" · ");
   const briefing = docs.find((d) => d.relPath === BRIEFING_FILE);
+  const briefingWords = getBriefing()?.words ?? null;
 
   return (
     <>
@@ -76,13 +79,19 @@ export default function StructurePage() {
           belongs — but this is the doc every session reads and nobody opens,
           and burying it in the list is the exact failure this surfaces to fix.
           The pill is the point: freshness is the only thing here that ever
-          asks for a review, and asking is what this tile is for. */}
+          asks for a review, and asking is what this tile is for. The count
+          sits beside it, against the limit, because a size nobody sees is a
+          size nobody holds, and a close's trim pass reads it here. */}
       {briefing && (
         <Tile
           href={`/system/docs/${BRIEFING_FILE}`}
           label="Briefing"
           value={BRIEFING_FILE}
-          detail={`${briefing.title} — ${
+          detail={`${briefing.title}${
+            briefingWords !== null
+              ? ` · ${briefingWords.toLocaleString("en")} of ${BRIEFING_LIMIT.toLocaleString("en")} words`
+              : ""
+          } — ${
             briefing.readWhen ? `read when ${briefing.readWhen}` : "read at every session start"
           }. Every session reads it; only you review it.`}
           pill={<StalePill staleDays={briefing.staleDays} lastReviewed={briefing.lastReviewed} />}
