@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getAllDocs, getGlossary, getTierPhysics, getTiers, headingSlug, sectionHrefs } from "@/lib/system";
 import { MdInline, PageIntro, SourceNote, termUnits } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("tiers") };
 
 // The tier MODEL (what a tier means, what guards it). Which doc sits at
 // which tier is Structure → Docs.

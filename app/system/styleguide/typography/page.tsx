@@ -1,5 +1,8 @@
 import { getCensus, getStyleguide, utilityFor, type Reach, type TokenDef } from "@/lib/styleguide";
 import { ReachTag, SgSection, cleanNote } from "../derived-ui";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Typography" };
 
 // Typography — derived from globals.css. The canonical `--text-*` scale
 // (the @theme single source of truth) leads; the raw `--font-size-*`

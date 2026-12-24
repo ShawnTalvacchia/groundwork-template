@@ -65,7 +65,9 @@ Not a web project? The methodology works without the app. Delete `app/`, `compon
 
 The template keeps changing after you copy it. Each change a project may want is a numbered entry in [`CHANGELOG.md`](CHANGELOG.md).
 
-Your copy tracks where it stands in `docs/upstream.md`. Its marker is the last entry you reviewed. A fresh copy starts current.
+Your copy tracks where it stands in `docs/upstream.md`. Its marker is the last entry you reviewed. A fresh copy starts current, and your dashboard's front page says which entry it is on.
+
+Each entry is also a tag here, `entry-N`. The repo's tags show the latest one without opening the changelog.
 
 When entries wait past your marker, run an upgrade:
 
@@ -75,7 +77,9 @@ You never look the entries up. The session reads your marker, then the changelog
 
 It takes each entry in, adapts it, or declines it with a reason. Then it moves the marker.
 
-Found something the template should fix? Write it in the outbox in `docs/upstream.md`. Or paste it into an issue here. Same format either way.
+Found something the template should fix? Open an issue here. That is the channel that reaches the maintainer.
+
+The outbox in `docs/upstream.md` holds the same entry, in the same format. It only reaches the template if its maintainer reads your project directly. Otherwise, write it there to keep your own record, and paste it into an issue.
 
 ## Two audiences
 

@@ -21,6 +21,7 @@ import {
   getSiteMap,
   getStateReferences,
   getSurveyRows,
+  getTemplateEntry,
   getTierPhysics,
   getTiers,
   getTrackerModel,
@@ -28,6 +29,7 @@ import {
   MODE_KINDS,
   routeCovered,
   STATUS_RANK,
+  UPSTREAM_FILE,
   TIER_ORDER,
   type BoardMode,
   type ReferenceKind,
@@ -318,6 +320,18 @@ export function getDriftAlarms(): DriftAlarm[] {
       "getBriefing",
       BRIEFING_FILE,
       `${briefing.words.toLocaleString("en")} words, past the ${BRIEFING_LIMIT.toLocaleString("en")}-word limit — the briefing is growing. It holds what only it can say: the stack, this project's own gates and rules, the strategic frame, the core principles, the tier→model mapping. Put every line to the entry test, not only the newest (product-lifecycle.md → Closing a Phase → Review CLAUDE.md): a line CONTRIBUTING or product-lifecycle.md already states, a /system page already shows, or only some work needs, moves to its home and leaves a pointer if anything. A cut pays for the addition, or a system phase raises this limit with a decisions.md entry`,
+    );
+  }
+
+  // The template marker. Presence-not-count: no docs/upstream.md fires
+  // nothing and shows nothing. A file that is there with a marker that does
+  // not parse would show nothing too, silently, so that case is the alarm.
+  const upstream = getTemplateEntry();
+  if (upstream && upstream.entry === null) {
+    alarm(
+      "getTemplateEntry",
+      `docs/${UPSTREAM_FILE}`,
+      "no 'template-entry: <N>' in the frontmatter, so the overview cannot say which changelog entry this project last reviewed",
     );
   }
 

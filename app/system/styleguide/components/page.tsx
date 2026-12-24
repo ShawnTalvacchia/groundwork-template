@@ -9,6 +9,9 @@ import {
 import { measure, AA_SMALL_TEXT } from "@/lib/contrast";
 import { ReachTag, ThemePanesStyle, tokenTable, type Resolved } from "../derived-ui";
 import { DEMOS, type DemoEntry, type PaintedPair } from "./demos";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Components" };
 
 /* The components page.
  *

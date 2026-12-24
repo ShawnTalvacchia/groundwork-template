@@ -2,6 +2,10 @@ import Link from "next/link";
 import path from "node:path";
 import { getMolds, MODE_META, type DocField } from "@/lib/system";
 import { EmptyNote, InsetNote, MdInline, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("molds") };
 
 // The molds — the templates a board or seed is created from.
 //

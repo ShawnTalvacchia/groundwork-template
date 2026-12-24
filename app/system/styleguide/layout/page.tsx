@@ -1,5 +1,8 @@
 import { getCensus, getStyleguide, utilityFor, utilityByRootToken, type Reach } from "@/lib/styleguide";
 import { ReachTag, SgSection, cleanNote, getBackings } from "../derived-ui";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Layout" };
 
 // Layout — the measurement system: spacing, radius, shadows, border widths,
 // breakpoints, and the shell constants. Derived from globals.css.

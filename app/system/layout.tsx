@@ -13,9 +13,11 @@ import "./system.css";
 // OTHER projects' tabs — several of these open at once all reading "System"
 // are told apart only by clicking. Name first survives truncation, which
 // trims the end. lib/project.ts is the one home; this uses it rather than
-// overriding it with a constant.
+// overriding it with a constant. Each page names itself after the name
+// (`pageTitle` in nav-model.ts), so the tabs read `<project> · Roadmap`;
+// the overview names nothing and keeps the default.
 export const metadata: Metadata = {
-  title: `${PROJECT_NAME} · System`,
+  title: { template: `${PROJECT_NAME} · %s`, default: `${PROJECT_NAME} · System` },
   robots: { index: false, follow: false },
 };
 

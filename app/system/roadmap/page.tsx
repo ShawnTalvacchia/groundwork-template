@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getActiveBoards, getQueuedSeeds, getRoadmap, groupBoards, MODE_META, type RoadmapSection } from "@/lib/system";
 import { BoardCards, EmptyNote, MdInline, PageIntro, groupQueue } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("roadmap") };
 
 export default function RoadmapPage() {
   const roadmap = getRoadmap();

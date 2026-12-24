@@ -1637,6 +1637,26 @@ export function getStateReferences(): StateReference[] {
   return refs;
 }
 
+/* ── The template marker ──────────────────────────────────────────────
+   This project keeps its side of the template's changelog in
+   `docs/upstream.md`, and its `template-entry:` frontmatter is the last entry
+   the project reviewed (CONTRIBUTING § The upgrade kind). This is what lets
+   the dashboard say it. Only the marker: whether newer entries exist is
+   answered by the template's tags and changelog, so the build reads no
+   other repo. */
+
+export const UPSTREAM_FILE = "upstream.md";
+
+/** The project's template marker. Null when there is no `docs/upstream.md`.
+ *  `entry` is null when the file is there but the marker does not parse,
+ *  which the drift invariant reports rather than rendering nothing silently. */
+export function getTemplateEntry(): { entry: number | null } | null {
+  const doc = readDoc(UPSTREAM_FILE);
+  if (!doc) return null;
+  const m = (doc.fm["template-entry"] ?? "").match(/^(\d+)$/);
+  return { entry: m ? Number(m[1]) : null };
+}
+
 /* ── The briefing's size and its pointers ─────────────────────────────
    The briefing is read in full at the start of every session, which makes it
    the most expensive prose a project owns and the one place nobody thinks to

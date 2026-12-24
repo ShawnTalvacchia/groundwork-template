@@ -1,5 +1,9 @@
 import { getGlossary, linkGlossary, sectionHrefs, type GlossaryGroup, type GlossaryTerm } from "@/lib/system";
 import { glossaryHref, MdInline, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("glossary") };
 
 export default function GlossaryPage() {
   const canon = "/system/docs/CONTRIBUTING.md";

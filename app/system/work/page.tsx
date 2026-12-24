@@ -8,8 +8,11 @@ import {
   getRoadmap,
   groupBoards,
 } from "@/lib/system";
-import { GROUPS } from "../nav-model";
+import { GROUPS, pageTitle } from "../nav-model";
 import { BoardCards, QueueShelf, Tile } from "../ui";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: pageTitle("work") };
 
 const group = GROUPS.find((g) => g.slug === "work")!;
 

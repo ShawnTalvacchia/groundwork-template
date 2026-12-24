@@ -11,10 +11,12 @@ import {
   getPunchItems,
   getQueuedSeeds,
   getRoadmap,
+  getTemplateEntry,
   getTrackerModel,
   getWorkModel,
   groupBoards,
   TIER_ORDER,
+  UPSTREAM_FILE,
 } from "@/lib/system";
 import { Mark } from "@/components/ui/Mark";
 import { BoardCards, QueueShelf, StartersStrip, Tile } from "./ui";
@@ -58,6 +60,7 @@ export default function SystemOverview() {
   const glossary = getGlossary();
   const { modes, starters } = getWorkModel();
   const { trackers } = getTrackerModel();
+  const templateEntry = getTemplateEntry()?.entry ?? null;
 
   const openItems = questions.reduce((n, t) => n + t.questions.length, 0);
   // The queue, joined to its seeds — the card links to the seed, same as the
@@ -99,6 +102,19 @@ export default function SystemOverview() {
       <p className="text-sm leading-relaxed text-fg-secondary max-w-[64ch]">
         The work, the strategy, and the rules — rendered from <code className="sys-code">docs/</code>{" "}
         on every commit.
+        {/* The template marker: the last changelog entry this project
+            reviewed (docs/upstream.md). It rides the lede because it is the
+            same kind of fact, where this record comes from. Whether newer
+            entries exist is the template's tags' to say, not a build's. */}
+        {templateEntry !== null && (
+          <>
+            {" "}
+            <Link href={`/system/docs/${UPSTREAM_FILE}`} className="underline underline-offset-2">
+              Template entry {templateEntry}
+            </Link>
+            .
+          </>
+        )}
       </p>
 
       <Cluster

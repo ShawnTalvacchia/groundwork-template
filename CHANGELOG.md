@@ -4,7 +4,7 @@ Every change the template ships that a project built on it may want, from entry 
 
 **Your project's side is `docs/upstream.md`.** Its `template-entry:` is the last entry you reviewed. The entries above it are waiting. Taking them is the upgrade kind, in `docs/CONTRIBUTING.md` under The upgrade kind.
 
-**Each entry lands in the same commit as the change it describes.** So the commit that added an entry is that change. In a clone of this repo, `git log -S "## 3 · " -- CHANGELOG.md` finds entry 3's. An entry that covers earlier commits names them.
+**Each entry lands in the same commit as the change it describes, and that commit is tagged `entry-N`.** So the tag is the change: `git show entry-3` is entry 3's, and the repo's tags show the latest entry without opening this file. Tags start with entry 24; entries 1 to 23 were tagged after the fact, on the commits that added them. An entry that covers earlier commits names them.
 
 **Every entry carries a class, or several:**
 
@@ -15,6 +15,35 @@ Every change the template ships that a project built on it may want, from entry 
 **Every entry names what it builds on.** Its **Depends on** line lists the rules and code it assumes that are older than this changelog, each with the commit that shipped it. If your project was copied before one of those commits, port that first, or the entry will not apply cleanly. Earlier entries are never listed, because you take entries in order.
 
 **Every entry names the issues it resolves.** Its **Resolves** line lists the GitHub issues on this repo that the entry fixes, or `none`. It never names an entry in your outbox. You judge those yourself, against What changed, at step 4 of an upgrade.
+
+## 24 · Your copy shows which entry it is on, every entry is a tag, and three fixes from projects on the template
+
+**Class:** parser · convention
+**Depends on:** `docs/upstream.md` and its marker (`7461414`) · the project's name leading the `/system` tab title (`82365ec`) · the front door's kickoff read and the kickoff board's close items (`b52ec43`)
+**Resolves:** none
+
+**Does this affect you?** Every project. Your `docs/upstream.md` records which entry you are on, and until now nothing showed it.
+
+**What changed.**
+
+- **The overview shows your marker.** `/system`'s lede ends "Template entry N", read from `template-entry:` in `docs/upstream.md` and linking to it. A project without the file shows nothing. A file whose marker does not parse fires a drift alarm instead of showing nothing.
+- **Every entry is a tag.** Each entry's commit carries an annotated tag `entry-N`, entries 1 to 23 included. Whether newer entries exist is answered on the repo's page, by its tags, or by the changelog's first heading, the line the close already reads. Your build never reads this repo.
+- **The kickoff keeps a pointer to the updates.** The kickoff's close replaces the README and deletes this changelog, which used to take every mention of where updates come from with them. The close item now keeps one line of the README pointing at `docs/upstream.md`, with an example. `KICKOFF.md` step 10 says the same.
+- **The README sends findings to an issue first.** Its Taking the template's updates section said to write a finding in your outbox, or paste it into an issue. An outbox is read only by a maintainer who reads your project directly, so the issue now leads, and the outbox is your own record of it.
+- **Every `/system` tab names its page.** Tabs read `<project> · Roadmap`, `<project> · Glossary`, a board's name, a doc's file name. The layout's title is a template now, and each page sets its own `title` from the label its tab already shows (`pageTitle` in `app/system/nav-model.ts`). The overview keeps `<project> · System`.
+- **The front door drops its placeholder copy after the kickoff.** `app/page.tsx` showed "Placeholder front door" and "This page is scaffolding" forever. Both now show only while the kickoff board is open, like the "New here?" line beside them. A project that keeps `/` as its record's front door wears its name and the dashboard link, and nothing more.
+
+**How to adopt.**
+
+1. **`lib/system.ts`:** before the briefing section, the new section: `UPSTREAM_FILE` and `getTemplateEntry`.
+2. **`lib/derivation.ts`:** the two imports, and the marker alarm before the briefing's pointers.
+3. **`app/system/page.tsx`:** the two imports, `templateEntry`, and the link at the end of the lede.
+4. **`app/system/nav-model.ts`:** `pageTitle`, before `groupForPath`. **`app/system/layout.tsx`:** `title` becomes `` { template: `${PROJECT_NAME} · %s`, default: `${PROJECT_NAME} · System` } ``. A copy from before `82365ec` still sets `title: "System"`: replace it with this. **Every page under `app/system/`** except the overview and the styleguide's Tokens redirect: `export const metadata: Metadata = { title: pageTitle("<slug>") }`, or `generateMetadata` on the three dynamic pages (`docs/[...slug]`, `phase/[slug]`, `walkthrough/[slug]`). The styleguide's sub-pages use their tab's label as a literal.
+5. **`app/page.tsx`:** if you still run the template's front door, gate the eyebrow and the scaffolding line on `kickoffOpen`. If you replaced the page, skip this.
+6. **`docs/implementation/system-surface.md`:** the template marker in the Overview row, and its drift row after A briefing copying the canon.
+7. **Your `README.md`:** if it lost the line about updates at your kickoff, add one: *Built on the Groundwork template. `docs/upstream.md` tracks its updates; "Run a system phase, upgrade." takes them in.* Your kickoff has closed, so the `KICKOFF.md` and kickoff-board changes are not yours to take.
+
+**Check:** run `npm run dev` and open `/system`. The lede ends "Template entry 24", once your marker moves to 24. Open `/system/roadmap`: the tab reads `<project> · Roadmap`. Change `template-entry:` to `x` and reload: the drift band names `docs/upstream.md`. Undo it.
 
 ## 23 · The briefing pays for its lines: a count on its tile, a word limit, and two scans that keep it pointing
 

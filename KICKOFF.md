@@ -118,7 +118,7 @@ Then:
    **Nothing here is a task.** The page shows what is there and never asks you to fill it in today. Something you want and will not do now, a real type pairing say, is a Future Consideration in your own words with your own trigger, the way a deferred mark is.
 8. **Set the ROADMAP** — the Goal line, Where We Are, and queue your **first product phase** with a one-line thesis + a seed in `planning/queued/`.
 9. **Log the kickoff decisions** in `decisions.md` (the stack choice, the vision as first drafted).
-10. **Close the kickoff** with the verification handoff (present the filled shelf for a read), then work the board's close items — they replace the README with your project's own, **delete this file** and the template's `CHANGELOG.md` — and open your first product phase from the roadmap.
+10. **Close the kickoff** with the verification handoff (present the filled shelf for a read), then work the board's close items — they replace the README with your project's own, keeping one line that points at `docs/upstream.md` for the template's updates, **delete this file** and the template's `CHANGELOG.md` — and open your first product phase from the roadmap.
 
 After that, work the normal loop: queue → open a phase from its mode's template → orient (align or challenge) → build → (product and system) walkthrough → close (distill + delete). The whole loop is in `docs/CONTRIBUTING.md`.
 

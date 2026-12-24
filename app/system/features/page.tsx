@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getAllDocs, getFeatureAreas, type SystemDoc } from "@/lib/system";
 import { EmptyNote, PageIntro } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("features") };
 
 // The feature registry, grouped by the areas the docs themselves declare
 // (`getFeatureAreas`). This page holds NO vocabulary of its own: not the set,

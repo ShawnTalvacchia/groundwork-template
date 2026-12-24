@@ -1,5 +1,9 @@
 import { getFutureItems } from "@/lib/system";
 import { EmptyNote, IdTag, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("future") };
 
 export default function FuturePage() {
   const items = getFutureItems();

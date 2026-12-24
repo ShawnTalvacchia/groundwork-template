@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  boardName,
   getActiveBoards,
   groupBoards,
   MODE_META,
@@ -9,6 +11,7 @@ import {
 } from "@/lib/system";
 import { CrossingPills, DocProse, RunHeader, StagePill, WalkthroughCallout } from "../../ui";
 import { slugParams } from "../../slug-params";
+import { pageTitle } from "../../nav-model";
 
 /* One board, on its own page — this is its home.
  *
@@ -46,6 +49,13 @@ function runOf(groups: BoardGroup[], board: ActivePhase): BoardGroup | null {
       (g) => g.run === board.run && (g.runBoard?.slug === board.slug || g.boards.some((b) => b.slug === board.slug))
     ) ?? null
   );
+}
+
+/** The board's name, as its card shows it. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const board = getActiveBoards().find((b) => b.slug === slug);
+  return { title: board ? boardName(board.title) : pageTitle("phase") };
 }
 
 export default async function BoardPage({ params }: { params: Promise<{ slug: string }> }) {

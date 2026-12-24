@@ -1,5 +1,9 @@
 import { getPunchItems } from "@/lib/system";
 import { EmptyNote, IdTag, MdInline, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("punch-list") };
 
 // The summary line is the row's own `title` column. It used to be guessed here
 // — bold prefix if the row had one, else the first sentence truncated — which

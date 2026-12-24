@@ -1,5 +1,9 @@
 import { getDecisions } from "@/lib/system";
 import { EmptyNote, MdInline, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("decisions") };
 
 export default function DecisionsPage() {
   const decisions = getDecisions();

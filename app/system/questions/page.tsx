@@ -1,5 +1,9 @@
 import { areaLabel, getOpenQuestions } from "@/lib/system";
 import { MdInline, PageIntro, SourceNote } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("questions") };
 
 // Everything in the log is open — resolved questions are deleted, not marked.
 // So this page can't overcount, and a topic's count is just its entries.

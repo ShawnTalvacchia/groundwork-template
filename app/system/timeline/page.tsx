@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getArchivedPhases } from "@/lib/system";
 import { EmptyNote, PageIntro } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("timeline") };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getAllDocs, type SystemDoc } from "@/lib/system";
 import { PageIntro, StalePill, TierPill } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("strategy") };
 
 // Grouping is fully derived: strategy-root docs split by tier (settled models
 // vs working drafts); interviews/ and research/ are their own shelves.

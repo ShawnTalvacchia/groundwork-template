@@ -10,8 +10,11 @@ import {
   getSiteMap,
   TIER_ORDER,
 } from "@/lib/system";
-import { GROUPS } from "../nav-model";
+import { GROUPS, pageTitle } from "../nav-model";
 import { PageIntro, StalePill, Tile } from "../ui";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: pageTitle("structure") };
 
 const group = GROUPS.find((g) => g.slug === "structure")!;
 

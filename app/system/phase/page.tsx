@@ -2,6 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActiveBoards, getRoadmap, groupBoards } from "@/lib/system";
 import { MdInline, PageIntro, BoardCards } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("phase") };
 
 /* The open boards, as an index — one entry per board, each linking to the
  * board's own page.

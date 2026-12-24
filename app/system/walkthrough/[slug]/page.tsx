@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  boardName,
   getActiveBoards,
   getWalkthrough,
   getWalkthroughSlugs,
@@ -13,6 +15,7 @@ import {
 } from "@/lib/system";
 import { CrossingPills, InsetNote, EmptyNote, MdInline, resolveDocHref } from "../../ui";
 import { slugParams } from "../../slug-params";
+import { pageTitle } from "../../nav-model";
 
 /* The walkthrough, scoped for the person walking it.
  *
@@ -166,6 +169,13 @@ function Section({ section }: { section: WalkthroughSection }) {
       )}
     </section>
   );
+}
+
+/** "Walkthrough · <board>", so it reads apart from the board's own tab. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const board = getActiveBoards().find((b) => b.slug === slug);
+  return { title: board ? `${pageTitle("walkthrough")} · ${boardName(board.title)}` : pageTitle("walkthrough") };
 }
 
 export default async function WalkthroughPage({

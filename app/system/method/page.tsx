@@ -14,6 +14,10 @@ import {
   type WorkTrigger,
 } from "@/lib/system";
 import { InsetNote, MdInline, SourceNote, StarterRows, termUnits } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("method") };
 
 // Method = how we work. The flow ARE this page, rendered from CONTRIBUTING —
 // not a link to a wall of text.

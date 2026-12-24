@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getAllDocs, getTierPhysics, getTiers, TIER_META, type Tier, type TierPhysics } from "@/lib/system";
 import { InsetNote, MdInline, PageIntro, StalePill } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("docs") };
 
 // Tiers + doc map, merged (IA v2): every live doc grouped by tier — most
 // guarded first — with its folder and freshness per row. One page answers

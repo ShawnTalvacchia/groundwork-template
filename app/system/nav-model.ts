@@ -75,6 +75,20 @@ export const GROUPS: SystemGroup[] = [
   },
 ];
 
+/** A /system page's tab title: the label its own tab or tile already shows,
+ *  so the two never drift. The layout's title template puts the project's
+ *  name in front, giving `<project> · Roadmap`; the name leads because tabs
+ *  truncate from the end. A slug not in GROUPS is a build error, not a blank
+ *  tab. */
+export function pageTitle(slug: string): string {
+  for (const g of GROUPS) {
+    if (g.slug === slug) return g.label;
+    const p = g.pages.find((x) => x.slug === slug);
+    if (p) return p.label;
+  }
+  throw new Error(`pageTitle: no page "${slug}" in GROUPS`);
+}
+
 export function groupForPath(pathname: string): { group: SystemGroup | null; page: SystemPage | null } {
   const seg = pathname.replace(/^\/system\/?/, "").split("/")[0];
   if (!seg) return { group: null, page: null };

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import path from "node:path";
@@ -17,6 +18,12 @@ export function generateStaticParams() {
   // includes it when the project has one, so a briefing-less project
   // prerenders no route for it rather than a 404.
   return getAllDocPaths().map((relPath) => ({ slug: relPath.split("/") }));
+}
+
+/** The doc's file name, which is what the page heads with. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
+  const { slug } = await params;
+  return { title: decodeURIComponent(slug[slug.length - 1] ?? "Docs") };
 }
 
 export default async function DocPage({ params }: { params: Promise<{ slug: string[] }> }) {

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { getFutureItems, getGlossary, getOpenQuestions, getPunchItems, getTrackerModel, headingSlug, sectionHrefs } from "@/lib/system";
 import { MdInline, PageIntro, SourceNote, termUnits } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("trackers") };
 
 // Where candidates wait between phases — the model (from CONTRIBUTING) shown
 // against the live counts.

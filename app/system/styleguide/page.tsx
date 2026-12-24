@@ -1,6 +1,10 @@
 import { getCensus, getStyleguide, getTokenHealth, utilityByRootToken, type Reach } from "@/lib/styleguide";
 import { AA_NON_TEXT, AA_SMALL_TEXT, measure } from "@/lib/contrast";
 import { Ramp, SgSection, TokenRow, displayTitle, getBackings, tokenTable } from "./derived-ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("styleguide") };
 
 // Colors — the styleguide's index. Everything on this page is parsed from
 // globals.css at build time (lib/styleguide.ts): the semantic families first

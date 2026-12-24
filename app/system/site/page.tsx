@@ -9,6 +9,10 @@ import {
   type SurveyRow,
 } from "@/lib/system";
 import { EmptyNote, InsetNote, PageIntro } from "../ui";
+import type { Metadata } from "next";
+import { pageTitle } from "../nav-model";
+
+export const metadata: Metadata = { title: pageTitle("site") };
 
 // The site map — the route tree as the code declares it.
 //
