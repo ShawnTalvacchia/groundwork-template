@@ -20,16 +20,24 @@ Because the site deploys from pushes, the surface updates with every commit: pus
 
 ## The gate
 
-`/system` is gated by `proxy.ts` at the edge. Four states:
+`/system` is gated by `proxy.ts` at the edge:
 
 | Environment | `/system` | Why |
 |---|---|---|
-| development | open | The gate must never be local setup friction. |
+| development, at `localhost` | open | The gate must never be local setup friction. |
+| development, any other host | the three rows below, as if deployed | A request that names another address came over the network or through a tunnel. |
 | `SYSTEM_GATE=off` | open | Deliberately public. The choice is explicit and on the record. |
 | `SYSTEM_PASSWORD=…` | password, then cookie | The default for a deployed project. |
 | production, neither set | **blocked (503)** | Nobody decided; the safe reading of that is "don't publish the record." |
 
 The last row is the design. A deploy that forgets to configure the gate fails closed and names both variables, so **public-by-choice replaces public-by-forgetting**. `robots: noindex` still ships, but it is a search-engine hint, never access control — the gate is what makes the record private.
+
+**In development, two locks, because neither covers the other's gap.**
+
+- **The `dev` script listens on `127.0.0.1`**, so nothing on the network can connect. This is the real one: no header gets past it.
+- **`proxy.ts` opens `/system` only to a `localhost` host.** A tunnel connects from this machine, so the first lock lets it in, and this one refuses its public name. It is not proof of origin, because a client writes its own `Host` header.
+
+**To show the product on a phone, run `npm run dev -- -H 0.0.0.0`.** The later `-H` wins, and the phone gets the product and the locked page on `/system`. While it runs, someone on the same network who fakes the header can read the record, so stop it when you are done. The bind lives in the script: a bare `npx next dev` listens on every interface.
 
 The cookie value is a hash of the secret, so rotating `SYSTEM_PASSWORD` invalidates every session without a session store. The product is never gated; the matcher covers `/system` only.
 

@@ -8,9 +8,10 @@ import { NextResponse, type NextRequest } from "next/server";
  * record. `robots: noindex` keeps it out of search results; it is NOT access
  * control, so this gate is what actually keeps it private.
  *
- * Four states, by environment:
+ * What it answers, by environment:
  *
- *   development                  → open, always. Zero setup.
+ *   development, at localhost    → open. Zero setup.
+ *   development, any other host  → the rules below, as if deployed.
  *   SYSTEM_GATE=off              → open, explicitly. The choice is on the record.
  *   SYSTEM_PASSWORD=<secret>     → password form, then an HttpOnly cookie.
  *   production, neither set      → BLOCKED, with a page naming both vars.
@@ -19,12 +20,25 @@ import { NextResponse, type NextRequest } from "next/server";
  * A deploy that forgets to decide fails closed and says so, instead of quietly
  * publishing the strategy shelf.
  *
+ * In development this file is the second lock, not the first. A client writes
+ * its own Host header, and Next keeps an X-Forwarded-For the client sent, so
+ * nothing here can prove where a request came from. What keeps the network out
+ * is the `dev` script, which listens on 127.0.0.1 only. The host check is for
+ * what that lets through: a tunnel, which connects from this machine.
+ *
  * Alternatives (host password protection, an identity provider, a second
  * private deployment) and when to prefer them:
  * `docs/implementation/system-surface.md` → The gate.
  */
 
 const COOKIE = "system-gate";
+
+/** Whether the request was addressed to this machine by a loopback name. Only
+ *  that: the client writes the header, so this is never proof of origin. */
+function isLoopbackHost(host: string | null): boolean {
+  const name = (host ?? "").toLowerCase().replace(/:\d+$/, "");
+  return name === "localhost" || name.endsWith(".localhost") || name === "127.0.0.1" || name === "[::1]";
+}
 
 /** Constant-time-ish compare — avoids leaking the secret's length via timing. */
 function safeEqual(a: string, b: string): boolean {
@@ -78,8 +92,10 @@ export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   if (!pathname.startsWith("/system")) return NextResponse.next();
 
-  // Dev is always open: the gate must never be setup friction locally.
-  if (process.env.NODE_ENV !== "production") return NextResponse.next();
+  // Open at localhost in dev: the gate must never be setup friction locally.
+  // Any other host is the network or a tunnel, and gets the deployed rules.
+  const dev = process.env.NODE_ENV !== "production";
+  if (dev && isLoopbackHost(request.headers.get("host"))) return NextResponse.next();
 
   if (process.env.SYSTEM_GATE === "off") return NextResponse.next();
 
@@ -87,6 +103,19 @@ export async function proxy(request: NextRequest) {
 
   // Fail closed. A production deploy that set neither variable never decided,
   // and the safe reading of "didn't decide" is "don't publish the record."
+  if (!secret && dev) {
+    return page(
+      "System locked",
+      `<h1>The record is locked</h1>
+       <p>In development, <code>/system</code> opens only at <code>localhost</code>, on the machine
+          running it. This request used another address, so it came over the network or through a
+          tunnel.</p>
+       <p>To share it on purpose, set <code>SYSTEM_PASSWORD</code> to gate it behind a password, or
+          <code>SYSTEM_GATE=off</code> to open it to anyone who can reach this server. The product
+          itself is unaffected either way.</p>`,
+      503
+    );
+  }
   if (!secret) {
     return page(
       "System locked",

@@ -16,6 +16,32 @@ Every change the template ships that a project built on it may want, from entry 
 
 **Every entry names the issues it resolves.** Its **Resolves** line lists the GitHub issues on this repo that the entry fixes, or `none`. It never names an entry in your outbox. You judge those yourself, against What changed, at step 4 of an upgrade.
 
+## 26 · In dev, `/system` answers to your own machine and not to the whole network
+
+**Class:** parser
+**Depends on:** `proxy.ts` as the gate on `/system`, and `next dev --webpack` as the `dev` script
+**Resolves:** none
+
+**Does this affect you?** Every project that ships `proxy.ts` or runs `next dev`. Until you take it, anyone on the same wifi can read your record while your dev server is up. A deploy was never affected.
+
+**What changed.**
+
+- **The `dev` script listens on `127.0.0.1` only.** `next dev` listens on every network interface unless told otherwise, and `proxy.ts` opened `/system` to every request in development. Now nothing on the network can connect.
+- **`proxy.ts` opens `/system` in dev only when the request is addressed to `localhost`.** A tunnel connects from your own machine, so the first change does not stop it. A request under any other name gets the deployed rules: the password if you set one, open if you set `SYSTEM_GATE=off`, and otherwise a locked page that says why.
+- **Neither is enough alone.** The host check reads a header the client writes, so it cannot keep out someone on your network. The bind can.
+- **A phone needs one flag now.** `npm run dev -- -H 0.0.0.0` opens the dev server to the network. The phone gets your product, and the locked page on `/system`. While it runs, someone who fakes the header can still read the record, so stop it when you are done.
+- **The docs say so.** The gate section, the README, `KICKOFF.md` and `shipping.md` said local dev is always open.
+
+**How to adopt.**
+
+1. **`package.json`:** add `-H 127.0.0.1` to the `dev` script. Anywhere else that runs `next dev` directly, such as `.claude/launch.json`, needs it too.
+2. **`proxy.ts`:** take it whole if you never changed it. If you did: add `isLoopbackHost`, replace the line that opens every request in development, and add the locked page for dev above the one for production.
+3. **If your gate is not `proxy.ts`,** check what it does in development. Step 1 covers the network whatever your gate is.
+4. **`docs/implementation/system-surface.md` → The gate:** the two development rows, and the paragraphs on the two locks and the phone.
+5. **`docs/implementation/shipping.md`** and the comment in **`app/system/inspector.json/route.ts`:** one line each.
+
+**Check:** start the dev server and open `/system` at `localhost`: it renders. Then open it at the network address, from this machine or a phone: it does not connect.
+
 ## 25 · Next.js 16.5.3 clears every npm audit advisory, two of them critical: take this entry first
 
 **Class:** parser · convention

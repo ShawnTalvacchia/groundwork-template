@@ -22,7 +22,7 @@ import { getAllDocs, headingSlug } from "@/lib/system";
  * It lives under /system ON PURPOSE. Everything here beyond the token names
  * derives from the record (component-patterns.md), and /system is where the
  * record's gate already stands: proxy.ts matches /system/:path*, so this
- * route is open in dev, public only under an explicit SYSTEM_GATE=off, and
+ * route is open at localhost in dev, public only under an explicit SYSTEM_GATE=off, and
  * otherwise behind the password. The overlay degrades to stylesheet-derived
  * token names when this route is unreachable.
  *

@@ -85,7 +85,7 @@ The outbox in `docs/upstream.md` holds the same entry, in the same format. It on
 
 Your product is public. Your record is not.
 
-`/system` renders the strategy, decisions, and open questions, so it ships gated. Local dev is open with no setup. On a deploy, set `SYSTEM_PASSWORD` to put it behind a password, or `SYSTEM_GATE=off` to make it deliberately public. Set neither and it blocks itself and tells you which one to set, so forgetting can never publish your record.
+`/system` renders the strategy, decisions, and open questions, so it ships gated. Local dev is open at `localhost` with no setup, and closed to the rest of your network. On a deploy, set `SYSTEM_PASSWORD` to put it behind a password, or `SYSTEM_GATE=off` to make it deliberately public. Set neither and it blocks itself and tells you which one to set, so forgetting can never publish your record.
 
 ## License
 

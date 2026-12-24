@@ -134,4 +134,4 @@ Set on the deployment, not in code:
 | `SYSTEM_GATE=off` | `/system` is deliberately public |
 | neither, in production | `/system` blocks itself and names both variables |
 
-Local development is always open. Full behavior, plus the alternatives table for host-level protection and identity providers: `implementation/system-surface.md` → The gate.
+Local development is open at `localhost` and closed to the network. Full behavior, plus the alternatives table for host-level protection and identity providers: `implementation/system-surface.md` → The gate.

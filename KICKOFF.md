@@ -171,7 +171,7 @@ It boots with **zero drift alarms** against the empty template, so you watch the
 
 **Deploying: your product is public, your record is gated.** `/system` renders your strategy, roadmap, questions, and decisions, so it ships behind a gate (`proxy.ts`):
 
-- Local dev is always open. Nothing to configure.
+- Local dev is open at `localhost`, and only there. Nothing to configure.
 - Deploying? Set **`SYSTEM_PASSWORD`** and the record sits behind a password.
 - Want it public anyway (a demo, an open project)? Set **`SYSTEM_GATE=off`**.
 - Set neither in production and `/system` blocks itself, telling you which variable to set. Forgetting can't publish your record.
