@@ -16,6 +16,34 @@ Every change the template ships that a project built on it may want, from entry 
 
 **Every entry names the issues it resolves.** Its **Resolves** line lists the GitHub issues on this repo that the entry fixes, or `none`. It never names an entry in your outbox. You judge those yourself, against What changed, at step 4 of an upgrade.
 
+## 25 · Next.js 16.5.3 clears every npm audit advisory, two of them critical: take this entry first
+
+**Class:** parser · convention
+**Depends on:** none
+**Resolves:** #3
+
+**Does this affect you?** Every project. Take it before any other entry still waiting: steps 1 and 2 apply on any copy, whatever your marker. It replaces entry 21, whose `next@16.3.8` is now inside a critical range itself.
+
+**What changed.**
+
+- **`next` moves from 16.3.8 to 16.5.3,** and the floor in `package.json` to `^16.5.3`. Versions 16.0.0 to 16.4.4 carry known advisories, two of them remote code execution. One needs a `sharp` older than 0.35.5, on Linux. One needs a `use cache` function that returns typed arrays. This template has neither, but your product may.
+- **`npm audit fix` clears the rest.** The lockfile went from 25 advisories to none, the ESLint chain included. `mermaid` moves from 12.0 to 12.4 with it, and diagrams render as before.
+- **The number is not the fix, the audit is.** Entry 21 named one version as the answer and went stale while it waited. Take 16.5.3 or anything later in 16, and let `npm audit` say whether it is enough. Stay on 16 for now: Next.js 17 removes webpack, which this dashboard still builds with.
+- **Next.js now says when your version has an advisory.** From 16.4 it checks as it runs. When an agent runs `next build`, `next dev` or `npm run verify` on an affected version, the first run stops with the advisory, and the same command run again within five minutes goes through. `next.config.ts` keeps this on by name.
+- **`AGENTS.md` appears at the root.** `next dev` writes a short block there for that reminder, and puts it back if you delete it, so the file is committed. The longer rules block Next.js also offers is off (`agentRules: false`): `CLAUDE.md` is your one briefing.
+- **The notes that said this could not be fixed are gone.** `CLAUDE.md` loses its section on `npm audit`, and rule 2 says how to clear a report. `KICKOFF.md` says the same beside the install command.
+
+**How to adopt.**
+
+1. Run `npm install next@16`, then `npm audit fix`. Never add `--force`.
+2. Run `npm run check` and `npm run verify`.
+3. **`next.config.ts`:** add `agentRules: false` and `experimental: { agentUpgrade: "security" }`. If you already set `experimental`, add the one key to it.
+4. Run `npm run dev` once and commit the `AGENTS.md` it writes. If your `CLAUDE.md` still holds a `nextjs-agent-rules` block from an older version, delete the block.
+5. **`CLAUDE.md`:** delete A note on `npm audit`, and take the new rule 2. Your kickoff has closed, so the `KICKOFF.md` change is not yours to take.
+6. **`lib/system.ts`:** the comment above `readProjectRootDoc`, which said the block goes into `CLAUDE.md`. Nothing runs differently.
+
+**Check:** `npm audit` reports 0 vulnerabilities. If it lists some, they are newer than this entry: run step 1 again. The version number is not the check.
+
 ## 24 · Your copy shows which entry it is on, every entry is a tag, and three fixes from projects on the template
 
 **Class:** parser · convention
@@ -109,6 +137,8 @@ Every change the template ships that a project built on it may want, from entry 
 **Check:** run `npm run dev`, choose the light theme and open `/?inspect`. Pin "Your Project". The panel reads `13.67:1`, `floor 3:1, large text`, and `--text-primary on --surface-base, the fill of body`. Its color line reads `light #21262e · dark #edeff2`, and Docs leads with `This page: no feature doc declares its route.` These figures are the shipped ramps', so re-measure if you re-skinned. Then open `/system/styleguide/components?inspect` and pin a row label such as "What". Its padding line reads `sm:pt-[2px] · no token · equals --space-tiny`. Pin a PillToggle demo, and TabBar and Toggle are links in its Not for.
 
 ## 21 · Next.js 16.3.8 closes three critical advisories: take this entry first
+
+**Replaced by entry 25.** 16.3.8 is now inside a critical range, so take entry 25 instead.
 
 **Class:** parser
 **Depends on:** none

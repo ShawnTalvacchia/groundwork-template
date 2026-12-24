@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   // Set ONLY when the env var is present: naming distDir explicitly, even as
   // ".next", changes how the deploy platform detects build output.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
+
+  // `next dev` writes agent instructions into AGENTS.md at the root. The general
+  // rules block stays off: CLAUDE.md is this project's one briefing. The upgrade
+  // reminder stays on, because it names a security advisory in the installed
+  // version. It keeps a short block in AGENTS.md, so commit that file.
+  agentRules: false,
+  experimental: { agentUpgrade: "security" },
 };
 
 export default nextConfig;

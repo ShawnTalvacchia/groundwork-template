@@ -1597,8 +1597,9 @@ export interface StateReference {
  *
  *  A **tool-written block** comes off with the comments: a pair of markers a
  *  tool upserts on its own, `<!-- BEGIN:name -->` … `<!-- END:name -->`.
- *  `next dev` writes one into CLAUDE.md whenever an agent starts it
- *  (`nextjs-agent-rules`). The briefing's rules govern its own words, and a
+ *  An older `next dev` wrote one into CLAUDE.md (`nextjs-agent-rules`);
+ *  newer versions write AGENTS.md, but a block already here stays until
+ *  someone deletes it. The briefing's rules govern its own words, and a
  *  block the tool rewrites on every run is not one a cut could pay for, so it
  *  counts toward neither the size limit nor any scan. */
 function readProjectRootDoc(name: string): string | null {
