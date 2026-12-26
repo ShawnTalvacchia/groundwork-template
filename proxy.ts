@@ -26,6 +26,14 @@ import { NextResponse, type NextRequest } from "next/server";
  * is the `dev` script, which listens on 127.0.0.1 only. The host check is for
  * what that lets through: a tunnel, which connects from this machine.
  *
+ * An address can be `/system` without looking like it. The router decodes what
+ * it is given before it picks a page, and a matcher does not, so `/%73ystem`
+ * and `/\system` once reached the whole record without passing this file. So it
+ * decodes first too, and it runs on every address that could hide one.
+ * `npm run verify` asks the built site for the record in each such spelling.
+ * After a deploy, ask the real one with `npm run verify -- https://your-site`:
+ * a host can decode what a local build does not.
+ *
  * Alternatives (host password protection, an identity provider, a second
  * private deployment) and when to prefer them:
  * `docs/implementation/system-surface.md` → The gate.
@@ -40,7 +48,21 @@ function isLoopbackHost(host: string | null): boolean {
   return name === "localhost" || name.endsWith(".localhost") || name === "127.0.0.1" || name === "[::1]";
 }
 
-/** Constant-time-ish compare — avoids leaking the secret's length via timing. */
+/** Whether a router could serve this address from `/system`: at the start, or
+ *  after a dot segment that climbs back there. One that does not decode counts
+ *  as `/system` too: refused, never guessed at. */
+function isSystemPath(pathname: string): boolean {
+  let path: string;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return true;
+  }
+  return /(?:^|[\\/]\.\.?)[\\/]+system(?![\w-])/i.test(path);
+}
+
+/** Constant-time-ish compare. Give it two hashes, never two passwords: a hash
+ *  has one length, so stopping early on a different one gives nothing away. */
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -89,8 +111,7 @@ function page(title: string, body: string, status: number): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
-  if (!pathname.startsWith("/system")) return NextResponse.next();
+  if (!isSystemPath(request.nextUrl.pathname)) return NextResponse.next();
 
   // Open at localhost in dev: the gate must never be setup friction locally.
   // Any other host is the network or a tunnel, and gets the deployed rules.
@@ -134,12 +155,12 @@ export async function proxy(request: NextRequest) {
 
   if (request.cookies.get(COOKIE)?.value === expected) return NextResponse.next();
 
-  const attempt = searchParams.get("k");
-  if (attempt && safeEqual(attempt, secret)) {
-    // Redirect to the clean URL so the secret doesn't linger in history.
-    const url = request.nextUrl.clone();
-    url.searchParams.delete("k");
-    const res = NextResponse.redirect(url);
+  // The form posts, so the password never enters an address, and so never the
+  // browser's history or the host's request log.
+  const form = request.method === "POST" ? await request.formData().catch(() => null) : null;
+  const attempt = form?.get("k");
+  if (typeof attempt === "string" && safeEqual(await tokenFor(attempt), expected)) {
+    const res = NextResponse.redirect(request.nextUrl, 303);
     res.cookies.set(COOKIE, expected, {
       httpOnly: true,
       sameSite: "lax",
@@ -153,14 +174,20 @@ export async function proxy(request: NextRequest) {
   return page(
     "System",
     `<h1>This project's record is private</h1>
-     <p>${attempt ? "That password didn't match. " : ""}The product is public; these pages are the
+     <p>${form ? "That password didn't match. " : ""}The product is public; these pages are the
         team's working record.</p>
-     <form method="get"><input type="password" name="k" placeholder="Password" autofocus
-       aria-label="Password"><button type="submit">Unlock</button></form>`,
-    attempt ? 401 : 200
+     <form method="post"><input type="password" name="k" placeholder="Password" autofocus required
+       autocomplete="current-password" aria-label="Password"><button type="submit">Unlock</button></form>`,
+    form ? 401 : 200
   );
 }
 
 export const config = {
-  matcher: "/system/:path*",
+  matcher: [
+    "/(system.*)",
+    // And every address that is not plainly written: words, dots, dashes, single
+    // slashes. Only the others can decode into something else. Your product's
+    // own pages are plain, so they never wait for this file.
+    "/((?!_next/static/|(?:[\\w~-][\\w.~-]*(?:/[\\w~-][\\w.~-]*)*/?)?$).*)",
+  ],
 };

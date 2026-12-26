@@ -175,6 +175,7 @@ It boots with **zero drift alarms** against the empty template, so you watch the
 - Deploying? Set **`SYSTEM_PASSWORD`** and the record sits behind a password.
 - Want it public anyway (a demo, an open project)? Set **`SYSTEM_GATE=off`**.
 - Set neither in production and `/system` blocks itself, telling you which variable to set. Forgetting can't publish your record.
+- Deployed? Run `npm run verify -- https://your-site`. It asks for the record without the password, and fails if it gets any of it.
 
 Choosing between one gated deployment, two deployments, or local-only: `docs/implementation/shipping.md` → Where the record lives. Gate mechanics and host-level alternatives: `docs/implementation/system-surface.md` → The gate.
 

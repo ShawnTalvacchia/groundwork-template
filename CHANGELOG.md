@@ -16,6 +16,32 @@ Every change the template ships that a project built on it may want, from entry 
 
 **Every entry names the issues it resolves.** Its **Resolves** line lists the GitHub issues on this repo that the entry fixes, or `none`. It never names an entry in your outbox. You judge those yourself, against What changed, at step 4 of an upgrade.
 
+## 27 · On a deployed site, `/system` opened with no password through an encoded address: take this entry first
+
+**Class:** parser
+**Depends on:** `proxy.ts` as the gate on `/system`, and `npm run verify`
+**Resolves:** none
+
+**Does this affect you?** Every project that deploys `/system` behind `proxy.ts`. Until you take it, anyone can read your whole record by writing one letter of the address in its encoded form, as in `/%73ystem`. A password does not stop it, and neither does setting nothing. It was measured on Vercel, and other hosts may do the same. A local server answers 404 to those addresses, so testing at home shows nothing.
+
+**What changed.**
+
+- **`proxy.ts` decodes the address before it decides.** The host decodes an address and then picks the page. The matcher tested it as typed, so the two disagreed about what was `/system`. The matcher now also takes every address that is not plainly written. Your product's own pages are plain, so they never wait for it.
+- **The password is posted.** The old form put it in the address, which left it in the browser's history and your host's request log.
+- **`npm run verify` asks for the record.** After the build it starts your site, requests `/system` in 46 spellings without the password, and fails if any answer holds a page.
+- **`npm run verify -- https://your-site` asks a deployed one,** and builds nothing. Only this can see the hole above, because hosts decode addresses in their own ways.
+
+**How to adopt.**
+
+1. **`scripts/verify.mjs`:** take it whole. Then run `npm run verify -- https://your-site`, and it lists what is open today.
+2. **`proxy.ts`:** take it whole if you never changed it. If you did: add `isSystemPath`, use it in place of the `startsWith("/system")` test, take the new `matcher`, and take the form with the lines that read it.
+3. **If your gate is not `proxy.ts`,** step 1 still tells you whether it holds. Any rule that matches `/system` as typed has the same hole.
+4. **Docs:** `docs/implementation/system-surface.md` → The gate, one line each in `docs/implementation/shipping.md` and `KICKOFF.md`, and the comment in `app/system/inspector.json/route.ts`.
+5. **Your old deployments still have the old gate.** On Vercel each one keeps its own address. Delete them, or turn on Deployment Protection. Its Standard setting also locks the `project-team.vercel.app` address, so first check that nothing you run depends on that one.
+6. **Set a new `SYSTEM_PASSWORD`** if the old one was ever typed on a machine you share. It signs everyone out.
+
+**Check:** `npm run verify` passes. After the deploy, `npm run verify -- https://your-site` passes too.
+
 ## 26 · In dev, `/system` answers to your own machine and not to the whole network
 
 **Class:** parser

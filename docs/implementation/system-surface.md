@@ -39,7 +39,14 @@ The last row is the design. A deploy that forgets to configure the gate fails cl
 
 **To show the product on a phone, run `npm run dev -- -H 0.0.0.0`.** The later `-H` wins, and the phone gets the product and the locked page on `/system`. While it runs, someone on the same network who fakes the header can read the record, so stop it when you are done. The bind lives in the script: a bare `npx next dev` listens on every interface.
 
-The cookie value is a hash of the secret, so rotating `SYSTEM_PASSWORD` invalidates every session without a session store. The product is never gated; the matcher covers `/system` only.
+**An address can be `/system` without looking like it.** The router decodes an address before it picks a page, and a matcher tests it as typed. So `/%73ystem` and `/\system` reach the same pages as `/system`, and a matcher that names only `/system` never sees them. Two things close that:
+
+- **`proxy.ts` decodes before it decides.** Its matcher takes `/system` and every address that is not plainly written: anything encoded, a backslash, a doubled slash, a dot segment. One that will not decode counts as `/system`.
+- **`npm run verify` asks for the record.** It starts the build it just made and requests `/system` in every spelling it knows, with no password set and then with one, and fails if any answer holds a page. It signs in too, which proves it can tell an open page from a closed one.
+
+**After a deploy that touches the gate, run `npm run verify -- https://your-site`.** It asks the real site and builds nothing. A host decodes addresses its own way, so a spelling that answers 404 on a local server can still open the record on the real one. A host that takes the burst of requests for an attack makes it fail, never pass.
+
+The password is posted, never put in the address, so it stays out of the browser's history and the host's request log. The cookie value is a hash of the secret, so rotating `SYSTEM_PASSWORD` invalidates every session without a session store. The product is never gated: its own pages have plain addresses, so they never wait for the proxy.
 
 **Alternatives, and when to prefer them:**
 
@@ -50,7 +57,7 @@ The cookie value is a hash of the secret, so rotating `SYSTEM_PASSWORD` invalida
 | Identity provider (SSO, OAuth) | Real teams, per-person access, revocation, an audit trail. | A dependency and a login flow to maintain. |
 | Second private deployment | The record must never share an origin with the product. | Two deploys of one repo to keep in sync. |
 
-**Whatever you swap in, check that it reaches the route handlers.** `/system` is not only pages — `app/system/inspector.json/route.ts` serves the element inspector's feed — and a route handler sits outside the layout tree. A gate wired *inside* the app, such as a layout's `notFound()` or a page-level env check, never runs for one: the pages render as closed while the route keeps answering. The shipped gate is edge middleware matching `/system/:path*`, so it covers both; host protection and a second deployment sit above the app and cover both too. An in-app gate is the one shape that has to be repeated in every route handler under `/system`.
+**Whatever you swap in, check that it reaches the route handlers.** `/system` is not only pages — `app/system/inspector.json/route.ts` serves the element inspector's feed — and a route handler sits outside the layout tree. A gate wired *inside* the app, such as a layout's `notFound()` or a page-level env check, never runs for one: the pages render as closed while the route keeps answering. The shipped gate runs before routing, on every address a router could read as `/system`, so it covers both; host protection and a second deployment sit above the app and cover both too. An in-app gate is the one shape that has to be repeated in every route handler under `/system`. **Then run `npm run verify -- https://your-site`,** which asks for the record whatever your gate is.
 
 Set `SYSTEM_GATE=off` only for a deliberately public dashboard — a demo, a template, or a project whose record is meant to be read.
 

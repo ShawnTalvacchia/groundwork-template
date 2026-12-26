@@ -21,7 +21,7 @@ import { getAllDocs, headingSlug } from "@/lib/system";
  *
  * It lives under /system ON PURPOSE. Everything here beyond the token names
  * derives from the record (component-patterns.md), and /system is where the
- * record's gate already stands: proxy.ts matches /system/:path*, so this
+ * record's gate already stands: proxy.ts covers every address under /system, so this
  * route is open at localhost in dev, public only under an explicit SYSTEM_GATE=off, and
  * otherwise behind the password. The overlay degrades to stylesheet-derived
  * token names when this route is unreachable.
@@ -30,9 +30,10 @@ import { getAllDocs, headingSlug } from "@/lib/system";
  * sit outside the layout tree, so a gate wired INSIDE the app — a layout's
  * notFound(), a page-level env check — never runs for this file: /system
  * renders as closed while this route keeps answering with the record's
- * derived data. proxy.ts is edge middleware matching /system/:path*, which
- * is why it covers both. Swapping it for an in-app gate means gating every
- * route handler under /system too, this one included.
+ * derived data. proxy.ts runs before routing, on every address a router
+ * could read as /system, which is why it covers both. Swapping it for an
+ * in-app gate means gating every route handler under /system too, this one
+ * included.
  */
 
 export const dynamic = "force-static";
